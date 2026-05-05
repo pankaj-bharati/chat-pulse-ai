@@ -4,9 +4,9 @@ import os
 from openai import OpenAI
 from fastapi.responses import StreamingResponse
 from dotenv import load_dotenv
+from fastapi.middleware.cors import CORSMiddleware
 
 load_dotenv()
-
 
 client = OpenAI(
     api_key=os.getenv("LLAMA_API_KEY"), base_url="https://api.groq.com/openai/v1"
@@ -25,9 +25,15 @@ class PromptRequest(BaseModel):
 class PromptResponse(BaseModel):
     response: str
 
-
 app = FastAPI()
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],  # your frontend
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 @app.get("/")
 def home():
